@@ -1,0 +1,2403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resulens - AI Resume Checker & Skill Gap Analyzer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --saffron: #FF9933;
+            --green: #138808;
+            --navy-blue: #000080;
+            --white: #FFFFFF;
+            --saffron-light: #fff1e0;
+            --green-light: #e8f5e8;
+            --red: #FF3333;
+            --gray-light: #f5f5f5;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--saffron-light) 0%, var(--white) 50%, var(--green-light) 100%);
+            min-height: 100vh;
+            padding: 15px;
+        }
+
+        .header {
+            background: linear-gradient(90deg, var(--saffron) 0%, var(--white) 50%, var(--green) 100%);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            color: var(--navy-blue);
+            font-size: clamp(1.5rem, 5vw, 2.5rem);
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: var(--navy-blue);
+            font-size: clamp(0.9rem, 3vw, 1.2rem);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+            height: fit-content;
+        }
+
+        .card h2 {
+            color: var(--navy-blue);
+            margin-bottom: 20px;
+            border-bottom: 3px solid var(--saffron);
+            padding-bottom: 10px;
+            font-size: clamp(1.2rem, 4vw, 1.8rem);
+        }
+
+        .upload-area {
+            border: 2px dashed var(--saffron);
+            border-radius: 15px;
+            padding: 30px 20px;
+            text-align: center;
+            cursor: pointer;
+            background: var(--saffron-light);
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .upload-area:hover {
+            background: var(--white);
+            border-color: var(--green);
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+
+        .file-info {
+            font-size: 12px;
+            color: #666;
+            margin-top: 10px;
+        }
+
+        .resume-input {
+            width: 100%;
+            min-height: 200px;
+            max-height: 400px;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 15px;
+            font-size: 14px;
+            margin-bottom: 15px;
+            resize: vertical;
+            font-family: monospace;
+        }
+
+        .resume-input:focus {
+            border-color: var(--saffron);
+            outline: none;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, var(--saffron), var(--navy-blue));
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            font-size: clamp(0.9rem, 3vw, 1rem);
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1 1 auto;
+            min-width: 200px;
+        }
+
+        .btn:hover {
+            background: linear-gradient(45deg, var(--navy-blue), var(--green));
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(45deg, var(--green), var(--navy-blue));
+            min-width: 120px;
+        }
+
+        .btn-danger {
+            background: linear-gradient(45deg, #ff4444, #cc0000);
+        }
+
+        .btn-success {
+            background: linear-gradient(45deg, #00C851, #007E33);
+        }
+
+        .sample-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .sample-btn {
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            background: white;
+            border: 2px solid transparent;
+        }
+
+        .sample-btn.software {
+            background: var(--green-light);
+            color: var(--green);
+            border-color: var(--green);
+        }
+        .sample-btn.data {
+            background: var(--green-light);
+            color: var(--green);
+            border-color: var(--green);
+        }
+        .sample-btn.fresher {
+            background: var(--green-light);
+            color: var(--green);
+            border-color: var(--green);
+        }
+        .sample-btn.fake {
+            background: #ffebee;
+            color: #c62828;
+            border-color: #ff4444;
+        }
+
+        .sample-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .results-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .result-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            border-left: 5px solid var(--saffron);
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-card h3 {
+            color: var(--navy-blue);
+            margin-bottom: 15px;
+            font-size: clamp(1.1rem, 3vw, 1.3rem);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .ats-score-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--saffron), var(--green));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 32px;
+            font-weight: bold;
+            margin: 0 auto 20px;
+            border: 4px solid white;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 15px;
+            background: #ddd;
+            border-radius: 10px;
+            margin: 15px 0;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--saffron), var(--green));
+            border-radius: 10px;
+            transition: width 1s ease;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 15px 0;
+        }
+
+        .info-item {
+            background: var(--gray-light);
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        .info-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .info-value {
+            font-weight: bold;
+            color: var(--navy-blue);
+            word-break: break-word;
+        }
+
+        .skills-section {
+            margin: 15px 0;
+        }
+
+        .skill-tag {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 25px;
+            margin: 5px;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .skill-tag:hover {
+            transform: scale(1.05);
+        }
+
+        .present-skill {
+            background: var(--green-light);
+            color: var(--green);
+            border: 1px solid var(--green);
+        }
+
+        .missing-skill {
+            background: #ffebee;
+            color: #c62828;
+            border: 1px solid #ff4444;
+        }
+
+        .job-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border: 1px solid var(--navy-blue);
+            transition: all 0.3s ease;
+        }
+
+        .job-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .job-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: start;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .job-title {
+            color: var(--navy-blue);
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .company {
+            color: var(--green);
+            font-weight: 600;
+        }
+
+        .match-badge {
+            background: var(--navy-blue);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .job-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 10px;
+            background: var(--gray-light);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+        }
+
+        .apply-btn {
+            background: linear-gradient(45deg, var(--green), var(--navy-blue));
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 25px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .apply-btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        /* Assessment Styles */
+        .assessment-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: white;
+            z-index: 2000;
+            overflow-y: auto;
+            padding: 20px;
+            display: none;
+        }
+
+        .assessment-header {
+            background: linear-gradient(90deg, var(--navy-blue), var(--saffron));
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .timer {
+            font-size: 24px;
+            font-weight: bold;
+            background: rgba(0,0,0,0.3);
+            padding: 10px 20px;
+            border-radius: 50px;
+        }
+
+        .warning-badge {
+            background: #ff4444;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+
+        .question-card {
+            background: var(--gray-light);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 5px solid var(--navy-blue);
+        }
+
+        .question-text {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--navy-blue);
+            margin-bottom: 15px;
+        }
+
+        .options {
+            display: grid;
+            gap: 10px;
+        }
+
+        .option {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .option:hover {
+            border-color: var(--saffron);
+            transform: translateX(5px);
+        }
+
+        .option.selected {
+            background: var(--saffron-light);
+            border-color: var(--saffron);
+        }
+
+        .option input[type="radio"] {
+            margin-right: 10px;
+        }
+
+        .assessment-footer {
+            position: sticky;
+            bottom: 0;
+            background: white;
+            padding: 20px;
+            border-top: 2px solid var(--saffron);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .question-nav {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid var(--navy-blue);
+            background: white;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn.answered {
+            background: var(--green);
+            color: white;
+            border-color: var(--green);
+        }
+
+        .nav-btn.current {
+            border-color: var(--saffron);
+            transform: scale(1.1);
+        }
+
+        .nav-btn:hover {
+            background: var(--saffron-light);
+        }
+
+        .course-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 15px;
+        }
+
+        .course-card h4 {
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+
+        .course-card p {
+            margin-bottom: 15px;
+            opacity: 0.9;
+        }
+
+        .course-link {
+            display: inline-block;
+            background: white;
+            color: #764ba2;
+            padding: 10px 25px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .course-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: white;
+            max-width: 600px;
+            margin: 30px auto;
+            padding: 30px;
+            border-radius: 20px;
+            position: relative;
+            animation: modalSlide 0.3s ease;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        @keyframes modalSlide {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            right: 25px;
+            font-size: 28px;
+            cursor: pointer;
+            color: #666;
+            z-index: 1;
+        }
+
+        .close-modal:hover {
+            color: var(--red);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: var(--navy-blue);
+            font-weight: 600;
+        }
+
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+            border-color: var(--saffron);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(255, 153, 51, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .job-info-box {
+            background: var(--saffron-light);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            border: 2px solid var(--saffron);
+        }
+
+        .job-info-box h3 {
+            color: var(--navy-blue);
+            margin-bottom: 10px;
+            font-size: 1.3rem;
+        }
+
+        .job-info-box p {
+            margin: 5px 0;
+            color: #555;
+        }
+
+        .job-info-box .company-name {
+            color: var(--green);
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+            
+            .job-header {
+                flex-direction: column;
+            }
+            
+            .modal-content {
+                margin: 10px;
+                padding: 20px;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .file-name {
+            background: var(--green-light);
+            padding: 8px 15px;
+            border-radius: 20px;
+            margin-top: 10px;
+            font-size: 13px;
+            word-break: break-all;
+        }
+
+        .error-message {
+            background: #ffebee;
+            color: #c62828;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            margin: 10px 0;
+        }
+
+        .success-message {
+            background: var(--green-light);
+            color: var(--green);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            margin: 10px 0;
+        }
+
+        .section-title {
+            font-size: 1.1rem;
+            color: var(--navy-blue);
+            margin: 15px 0 10px;
+            font-weight: 600;
+        }
+
+        .format-indicator {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: normal;
+            margin-left: 10px;
+        }
+
+        .format-good {
+            background: var(--green-light);
+            color: var(--green);
+        }
+
+        .format-bad {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .enrollment-form {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 20px;
+        }
+        .ats-breakdown {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 20px 0;
+            justify-content: center;
+        }
+        .breakdown-item {
+            background: var(--saffron-light);
+            border-radius: 12px;
+            padding: 15px;
+            min-width: 120px;
+            text-align: center;
+            flex: 1 0 auto;
+        }
+        .breakdown-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--navy-blue);
+        }
+        .breakdown-label {
+            font-size: 13px;
+            color: #666;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🚀 Resulens - AI Resume Checker & Skill Gap Analyzer</h1>
+        <p>🇮🇳 Advanced AI-Powered Resume Analysis with ATS Scoring & Proctored Assessment for Indian Job Market 🇮🇳</p>
+    </div>
+
+    <div class="container">
+        <!-- Left Column - Input -->
+        <div class="card">
+            <h2>📄 Upload Your Resume</h2>
+            
+            <div class="upload-area" id="uploadArea">
+                <div class="upload-icon">📁</div>
+                <p>Click to upload or drag & drop</p>
+                <p class="file-info">Supports: PDF, DOC, DOCX, TXT, RTF (Max 10MB)</p>
+                <input type="file" id="fileInput" style="display: none;" accept=".txt,.pdf,.doc,.docx,.rtf">
+            </div>
+            
+            <div id="fileName" class="file-name" style="display: none;"></div>
+            
+            <textarea class="resume-input" id="resumeText" placeholder="📝 Or paste your resume text here..."></textarea>
+            
+            <div class="button-group">
+                <button class="btn" onclick="analyzeResume()">🔍 Analyze Resume</button>
+                <button class="btn btn-secondary" onclick="clearAll()">🗑️ Clear</button>
+            </div>
+
+            <div class="sample-grid">
+                <button class="sample-btn software" onclick="loadSample('software')">👨‍💻 Software Engineer</button>
+                <button class="sample-btn data" onclick="loadSample('data')">📊 Data Scientist</button>
+                <button class="sample-btn fresher" onclick="loadSample('fresher')">🎓 Fresher</button>
+                <button class="sample-btn fake" onclick="loadSample('fake')">⚠️ Sample (Issues)</button>
+            </div>
+        </div>
+
+        <!-- Right Column - Results -->
+        <div class="card">
+            <h2>📊 Resulens AI Analysis Results (ATS)</h2>
+            <div id="results" class="results-container">
+                <!-- Results will be displayed here -->
+                <div class="result-card" style="text-align: center; color: #666;">
+                    <p>👈 Upload a resume and click "Analyze Resume" to see ATS score & job matches</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Assessment Container -->
+    <div class="assessment-container" id="assessmentContainer">
+        <div class="assessment-header">
+            <div>
+                <h2>📝 Resulens Technical Assessment</h2>
+                <p id="candidateName"></p>
+                <p id="appliedJob"></p>
+            </div>
+            <div>
+                <span class="warning-badge" id="tabWarning" style="display: none;">⚠️ Tab Switch Detected!</span>
+                <span class="timer" id="timer">30:00</span>
+            </div>
+        </div>
+
+        <div id="questionsContainer"></div>
+
+        <div class="assessment-footer">
+            <div class="question-nav" id="questionNav"></div>
+            <div>
+                <button class="btn btn-success" onclick="submitAssessment()" style="min-width: 150px;">Submit Test</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Enrollment Modal -->
+    <div class="modal" id="enrollmentModal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeEnrollmentModal()">&times;</span>
+            <h2 style="color: var(--navy-blue); margin-bottom: 20px;">📝 Enroll in Course</h2>
+            
+            <div id="courseInfo" class="job-info-box"></div>
+            
+            <form id="enrollmentForm" onsubmit="submitEnrollment(event)">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Full Name *</label>
+                        <input type="text" id="studentName" required placeholder="Enter your full name">
+                    </div>
+                    <div class="form-group">
+                        <label>Email *</label>
+                        <input type="email" id="studentEmail" required placeholder="your@email.com">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Phone *</label>
+                        <input type="tel" id="studentPhone" required placeholder="+91 98765 43210">
+                    </div>
+                    <div class="form-group">
+                        <label>Qualification</label>
+                        <select id="studentQualification">
+                            <option value="">Select qualification</option>
+                            <option value="Student">Student</option>
+                            <option value="Graduate">Graduate</option>
+                            <option value="Working Professional">Working Professional</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Payment Method *</label>
+                    <select id="paymentMethod" required>
+                        <option value="">Select payment method</option>
+                        <option value="Credit Card">Credit Card</option>
+                        <option value="Debit Card">Debit Card</option>
+                        <option value="UPI">UPI</option>
+                        <option value="Net Banking">Net Banking</option>
+                    </select>
+                </div>
+                
+                <div style="display: flex; gap: 10px; margin-top: 20px;">
+                    <button type="submit" class="btn" style="flex: 2;">Confirm Enrollment</button>
+                    <button type="button" class="btn btn-secondary" style="flex: 1;" onclick="closeEnrollmentModal()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Comprehensive Job Database
+        const jobDatabase = [
+            {
+                id: 1,
+                title: "Senior Software Engineer",
+                company: "Infosys",
+                location: "Bangalore",
+                experience: "4-7 years",
+                salary: "₹18-25 LPA",
+                skills: ["Java", "Spring Boot", "React", "SQL", "AWS", "Git", "Microservices"],
+                type: "Full-time",
+                description: "Looking for experienced full-stack developer",
+                category: "mnc"
+            },
+            {
+                id: 2,
+                title: "Frontend Developer",
+                company: "TCS",
+                location: "Pune",
+                experience: "2-5 years",
+                salary: "₹12-18 LPA",
+                skills: ["HTML", "CSS", "JavaScript", "React", "TypeScript", "Redux", "Git"],
+                type: "Full-time",
+                description: "Create responsive web applications",
+                category: "mnc"
+            },
+            {
+                id: 3,
+                title: "Backend Developer",
+                company: "Wipro",
+                location: "Hyderabad",
+                experience: "3-6 years",
+                salary: "₹15-22 LPA",
+                skills: ["Python", "Django", "PostgreSQL", "REST APIs", "Git", "Docker", "AWS"],
+                type: "Full-time",
+                description: "Build scalable backend services",
+                category: "mnc"
+            },
+            {
+                id: 4,
+                title: "Full Stack Developer",
+                company: "HCL Technologies",
+                location: "Noida",
+                experience: "3-7 years",
+                salary: "₹14-21 LPA",
+                skills: ["JavaScript", "Node.js", "React", "MongoDB", "Express", "Git", "TypeScript"],
+                type: "Full-time",
+                description: "End-to-end web application development",
+                category: "mnc"
+            },
+            {
+                id: 5,
+                title: "Data Scientist",
+                company: "Mu Sigma",
+                location: "Bangalore",
+                experience: "3-6 years",
+                salary: "₹16-24 LPA",
+                skills: ["Python", "Machine Learning", "SQL", "Statistics", "Pandas", "Scikit-learn", "TensorFlow"],
+                type: "Full-time",
+                description: "Apply machine learning to business problems",
+                category: "mnc"
+            },
+            {
+                id: 6,
+                title: "Junior Web Developer",
+                company: "Tech Startup",
+                location: "Remote",
+                experience: "0-2 years",
+                salary: "₹3-6 LPA",
+                skills: ["HTML", "CSS", "JavaScript", "Basic React", "Git"],
+                type: "Full-time",
+                description: "Entry level web development position",
+                category: "startup"
+            },
+            {
+                id: 7,
+                title: "IT Support Engineer",
+                company: "Local Solutions",
+                location: "Delhi NCR",
+                experience: "0-2 years",
+                salary: "₹2-4 LPA",
+                skills: ["Basic Computer Knowledge", "Networking Basics", "Customer Support", "MS Office"],
+                type: "Full-time",
+                description: "Provide technical support to clients",
+                category: "local"
+            },
+            {
+                id: 8,
+                title: "QA Tester",
+                company: "Quality Matters",
+                location: "Pune",
+                experience: "0-2 years",
+                salary: "₹2.5-4 LPA",
+                skills: ["Manual Testing", "Basic SQL", "Test Cases", "Bug Tracking"],
+                type: "Full-time",
+                description: "Manual testing position for freshers",
+                category: "local"
+            }
+        ];
+
+        // Course Database
+        const courseDatabase = [
+            {
+                id: 1,
+                title: "Complete Web Development Bootcamp",
+                platform: "Udemy",
+                price: "₹499",
+                duration: "6 months",
+                syllabus: ["HTML5", "CSS3", "JavaScript", "React", "Node.js", "MongoDB"],
+                level: "Beginner to Advanced",
+                rating: 4.5
+            },
+            {
+                id: 2,
+                title: "Data Structures & Algorithms",
+                platform: "Coursera",
+                price: "Free",
+                duration: "3 months",
+                syllabus: ["Arrays", "Linked Lists", "Trees", "Graphs", "Dynamic Programming"],
+                level: "Intermediate",
+                rating: 4.8
+            },
+            {
+                id: 3,
+                title: "Python for Data Science",
+                platform: "edX",
+                price: "Free",
+                duration: "4 months",
+                syllabus: ["Python", "NumPy", "Pandas", "Matplotlib", "Scikit-learn"],
+                level: "Beginner",
+                rating: 4.6
+            },
+            {
+                id: 4,
+                title: "AWS Certified Cloud Practitioner",
+                platform: "AWS Training",
+                price: "Free",
+                duration: "2 months",
+                syllabus: ["Cloud Concepts", "AWS Services", "Security", "Pricing"],
+                level: "Beginner",
+                rating: 4.7
+            },
+            {
+                id: 5,
+                title: "Java Spring Boot Masterclass",
+                platform: "Udemy",
+                price: "₹649",
+                duration: "5 months",
+                syllabus: ["Spring Core", "Spring MVC", "Spring Boot", "Spring Security", "Microservices"],
+                level: "Intermediate",
+                rating: 4.6
+            }
+        ];
+
+        // Technical Assessment Questions
+        const assessmentQuestions = [
+            {
+                id: 1,
+                question: "What is the time complexity of binary search?",
+                options: ["O(n)", "O(log n)", "O(n^2)", "O(1)"],
+                correct: 1,
+                category: "algorithms"
+            },
+            {
+                id: 2,
+                question: "Which of the following is not a JavaScript framework?",
+                options: ["React", "Angular", "Vue", "Django"],
+                correct: 3,
+                category: "web"
+            },
+            {
+                id: 3,
+                question: "What does SQL stand for?",
+                options: ["Structured Query Language", "Simple Query Language", "Standard Query Language", "System Query Language"],
+                correct: 0,
+                category: "database"
+            },
+            {
+                id: 4,
+                question: "Which data structure uses FIFO?",
+                options: ["Stack", "Queue", "Array", "Tree"],
+                correct: 1,
+                category: "datastructures"
+            },
+            {
+                id: 5,
+                question: "What is the output of 2 + '2' in JavaScript?",
+                options: ["4", "22", "Error", "undefined"],
+                correct: 1,
+                category: "javascript"
+            },
+            {
+                id: 6,
+                question: "Which HTTP method is used to update data?",
+                options: ["GET", "POST", "PUT", "DELETE"],
+                correct: 2,
+                category: "web"
+            },
+            {
+                id: 7,
+                question: "What is a primary key in databases?",
+                options: ["Unique identifier", "Foreign key", "Index", "View"],
+                correct: 0,
+                category: "database"
+            },
+            {
+                id: 8,
+                question: "Which company developed Java?",
+                options: ["Microsoft", "Google", "Sun Microsystems", "Apple"],
+                correct: 2,
+                category: "history"
+            },
+            {
+                id: 9,
+                question: "What does CSS stand for?",
+                options: ["Cascading Style Sheets", "Computer Style Sheets", "Creative Style Sheets", "Colorful Style Sheets"],
+                correct: 0,
+                category: "web"
+            },
+            {
+                id: 10,
+                question: "Which of the following is a version control system?",
+                options: ["Git", "Jira", "Slack", "VS Code"],
+                correct: 0,
+                category: "tools"
+            }
+        ];
+
+        let currentJob = null;
+        let currentCourse = null;
+        let assessmentAnswers = new Array(assessmentQuestions.length).fill(null);
+        let currentQuestion = 0;
+        let timerInterval;
+        let timeLeft = 1800; // 30 minutes in seconds
+        let tabSwitchCount = 0;
+        let assessmentActive = false;
+        let assessmentResults = null;
+        let jobApplicationData = null;
+
+        // File upload handling
+        document.getElementById('uploadArea').addEventListener('click', function() {
+            document.getElementById('fileInput').click();
+        });
+
+        document.getElementById('uploadArea').addEventListener('dragover', function(e) {
+            e.preventDefault();
+            this.style.background = 'var(--white)';
+        });
+
+        document.getElementById('uploadArea').addEventListener('dragleave', function(e) {
+            e.preventDefault();
+            this.style.background = 'var(--saffron-light)';
+        });
+
+        document.getElementById('uploadArea').addEventListener('drop', function(e) {
+            e.preventDefault();
+            this.style.background = 'var(--saffron-light)';
+            
+            const file = e.dataTransfer.files[0];
+            if (file) {
+                handleFileUpload(file);
+            }
+        });
+
+        document.getElementById('fileInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                handleFileUpload(file);
+            }
+        });
+
+        function handleFileUpload(file) {
+            // Check file size (10MB limit)
+            if (file.size > 10 * 1024 * 1024) {
+                alert('File size too large. Maximum size is 10MB.');
+                return;
+            }
+
+            // Show file name
+            document.getElementById('fileName').style.display = 'block';
+            document.getElementById('fileName').textContent = `📄 Selected: ${file.name}`;
+
+            const reader = new FileReader();
+            
+            reader.onload = function(e) {
+                document.getElementById('resumeText').value = e.target.result;
+            };
+            
+            reader.onerror = function() {
+                alert('Error reading file. Please try again or paste the text manually.');
+            };
+            
+            reader.readAsText(file);
+        }
+
+        // Load sample resumes
+        function loadSample(type) {
+            let text = '';
+            
+            if (type === 'software') {
+                text = `RAJESH KUMAR
+Email: rajesh.kumar@email.com | Phone: +91 9876543210 | Location: Bangalore, India
+
+PROFESSIONAL SUMMARY
+Experienced Software Engineer with 5+ years in full-stack development. Proficient in Java, Spring Boot, and React. Passionate about building scalable applications and solving complex problems.
+
+TECHNICAL SKILLS
+• Programming Languages: Java, JavaScript, Python, TypeScript
+• Frameworks: Spring Boot, React, Node.js, Express
+• Databases: MySQL, PostgreSQL, MongoDB
+• Cloud & Tools: AWS, Docker, Git, Jenkins, Maven
+• Other: REST APIs, Microservices, JUnit, Agile
+
+WORK EXPERIENCE
+
+Senior Software Developer | Tech Solutions Pvt Ltd, Bangalore
+Jan 2021 - Present
+• Led development of 3 major web applications serving 100k+ users
+• Implemented microservices architecture using Spring Boot
+• Reduced application response time by 60% through optimization
+• Mentored 5 junior developers and conducted code reviews
+• Designed and implemented RESTful APIs
+
+Software Developer | Innovate Tech, Pune
+Jun 2019 - Dec 2020
+• Developed full-stack applications using React and Node.js
+• Created responsive UI components with React hooks
+• Integrated third-party APIs and payment gateways
+• Participated in agile development and sprint planning
+
+EDUCATION
+B.Tech in Computer Science | Indian Institute of Technology, Delhi
+2015 - 2019 | CGPA: 8.7/10
+
+CERTIFICATIONS
+• AWS Certified Developer - Associate (2023)
+• Oracle Certified Professional, Java SE 8 Programmer
+
+PROJECTS
+• E-commerce Platform: Built using Spring Boot and React with payment integration
+• Task Management Tool: Real-time collaborative application using MERN stack
+
+ACHIEVEMENTS
+• Winner of Hackathon 2023 at Tech Mahindra
+• Published technical articles on Medium (5k+ reads)`;
+            }
+            else if (type === 'data') {
+                text = `PRIYA SINGH
+Email: priya.singh@email.com | Phone: +91 9876543211 | Location: Bangalore, India
+
+PROFESSIONAL SUMMARY
+Data Scientist with 3+ years of experience in machine learning and analytics. Expertise in Python, ML algorithms, and statistical analysis. Proven track record of delivering data-driven solutions.
+
+TECHNICAL SKILLS
+• Programming: Python, R, SQL
+• ML Frameworks: TensorFlow, PyTorch, Scikit-learn, Keras
+• Data Analysis: Pandas, NumPy, Statistics, Hypothesis Testing
+• Visualization: Tableau, Power BI, Matplotlib, Seaborn
+• Big Data: Spark, Hadoop
+• Tools: Git, Docker, Jupyter, AWS
+
+WORK EXPERIENCE
+
+Data Scientist | Analytics Co., Bangalore
+Jun 2021 - Present
+• Developed ML models for customer churn prediction (85% accuracy)
+• Created automated reporting dashboards using Tableau
+• Performed statistical analysis on customer behavior data
+• Collaborated with product teams to implement data-driven features
+• Reduced customer acquisition cost by 20% through targeting
+
+Junior Data Analyst | Data Insights, Pune
+Jan 2020 - May 2021
+• Analyzed customer behavior patterns and created reports
+• Developed ETL pipelines for data processing
+• Created interactive dashboards for stakeholders
+• Performed data cleaning and preprocessing
+
+EDUCATION
+M.Tech in Data Science | Indian Institute of Technology, Bombay
+2018 - 2020 | CGPA: 8.9/10
+B.E. Computer Science | Pune University | 2014 - 2018 | 85%
+
+PROJECTS
+• Image Classification: CNN model for product categorization (95% accuracy)
+• Sales Forecasting: Time series analysis using ARIMA and Prophet
+• Customer Segmentation: K-means clustering for targeted marketing
+
+PUBLICATIONS
+• "Machine Learning Applications in Healthcare" - Journal of Data Science, 2023
+• "Predictive Analytics for E-commerce" - Data Science Conference 2022
+
+CERTIFICATIONS
+• TensorFlow Developer Certificate
+• IBM Data Science Professional Certificate`;
+            }
+            else if (type === 'fresher') {
+                text = `AKASH SHARMA
+Email: akash.sharma@email.com | Phone: +91 9876543212 | Location: Delhi, India
+
+OBJECTIVE
+Recent Computer Science graduate seeking entry-level software development position. Strong foundation in programming and web technologies with passion for learning.
+
+EDUCATION
+B.Tech in Computer Science | Netaji Subhas Institute of Technology, Delhi
+2020 - 2024 | CGPA: 8.5/10
+
+RELEVANT COURSEWORK
+• Data Structures & Algorithms
+• Database Management Systems
+• Object-Oriented Programming
+• Web Development
+• Operating Systems
+• Computer Networks
+
+TECHNICAL SKILLS
+• Programming Languages: Java, Python, JavaScript
+• Web Technologies: HTML, CSS, React, Node.js
+• Databases: MySQL, MongoDB
+• Tools: Git, VS Code, Eclipse, Postman
+• Other: REST APIs, JSON, Agile Basics
+
+PROJECTS
+
+E-Learning Platform (MERN Stack) | Aug 2023 - Dec 2023
+• Built a learning management system using MongoDB, Express, React, Node.js
+• Implemented user authentication and course management features
+• Designed responsive UI with React hooks and context API
+• Deployed application on Heroku
+
+Portfolio Website | Jun 2023 - Jul 2023
+• Created personal portfolio using HTML, CSS, JavaScript
+• Implemented responsive design for all devices
+• Added interactive elements and contact form
+
+Weather Application | Jan 2024 - Feb 2024
+• Built weather app using React and OpenWeather API
+• Implemented search functionality for cities
+• Displayed current weather and 5-day forecast
+
+INTERNSHIPS
+
+Web Development Intern | TechStart Solutions, Delhi
+May 2023 - July 2023
+• Assisted in developing company website using React
+• Fixed bugs and improved UI components
+• Learned professional development practices and Git workflow
+
+ACHIEVEMENTS
+• 2nd place in College Hackathon 2023 (built fitness tracker app)
+• Solved 200+ problems on LeetCode and HackerRank
+• Member of Coding Club and participated in competitive programming
+
+CERTIFICATIONS
+• Complete Web Development Bootcamp - Udemy (2023)
+• Python for Data Science - Coursera (2023)
+• Git & GitHub Basics - LinkedIn Learning (2023)
+
+STRENGTHS
+• Quick learner with strong problem-solving skills
+• Team player with good communication abilities
+• Passionate about technology and continuous learning
+• Attention to detail and code quality
+
+LANGUAGES
+• English (Fluent)
+• Hindi (Native)
+• Punjabi (Conversational)`;
+            }
+            else {
+                text = `URGENT HIRING - WORK FROM HOME - MAKE MONEY FAST
+
+Hello Sir/Madam,
+
+I am writing to apply for any job position available in your company. I can do everything and anything. I am expert in all technologies.
+
+I have 10 years experience in 20 different companies working simultaneously.
+I am CEO and Founder of multiple companies at age 22.
+
+I can guarantee 500% returns if you hire me.
+Easy money and unlimited income opportunity.
+
+Contact me immediately for amazing offer.
+Limited time position available. Don't miss this opportunity!
+
+Call now: 12345
+Email: fakeemail@
+
+Skills:
+Everything, All technologies, Expert level in all
+
+Work History:
+Worked at Google, Microsoft, Amazon, Facebook, Apple
+(all positions at same time for last 10 years)
+
+Education:
+Multiple PhDs from various universities (Harvard, Stanford, MIT)
+
+Special Abilities:
+• Work from home
+• No experience needed
+• Quick money guaranteed
+• Magic solutions for all problems
+
+Urgent joining required.
+Best candidate ever!
+
+Thanks,
+Fake Candidate`;
+            }
+            
+            document.getElementById('resumeText').value = text;
+            document.getElementById('fileName').style.display = 'none';
+        }
+
+        // Clear all
+        function clearAll() {
+            document.getElementById('resumeText').value = '';
+            document.getElementById('fileName').style.display = 'none';
+            document.getElementById('results').innerHTML = '<div class="result-card" style="text-align: center; color: #666;"><p>👈 Upload a resume and click "Analyze Resume" to see ATS score & job matches</p></div>';
+        }
+
+        // Main analysis function
+        function analyzeResume() {
+            const text = document.getElementById('resumeText').value;
+            
+            if (!text.trim()) {
+                alert('Please enter or upload a resume first!');
+                return;
+            }
+
+            // Show analyzing message
+            document.getElementById('results').innerHTML = '<div class="result-card" style="text-align: center; color: var(--navy-blue);"><p>🤖 Resulens AI is analyzing your resume (ATS parsing)...</p></div>';
+
+            // Small delay to show analysis is happening
+            setTimeout(() => {
+                const analysis = performAIAnalysis(text);
+                displayResults(analysis);
+            }, 100);
+        }
+
+        // Perform AI analysis
+        function performAIAnalysis(text) {
+            const lowerText = text.toLowerCase();
+            
+            // Comprehensive skill database
+            const skillDatabase = {
+                languages: ['java', 'python', 'javascript', 'typescript', 'c++', 'c#', 'ruby', 'php', 'swift', 'kotlin', 'go', 'rust', 'scala'],
+                frameworks: ['spring', 'django', 'flask', 'react', 'angular', 'vue', 'node.js', 'express', 'asp.net', 'laravel', 'rails'],
+                databases: ['sql', 'mysql', 'postgresql', 'mongodb', 'oracle', 'redis', 'cassandra', 'elasticsearch', 'firebase'],
+                cloud: ['aws', 'azure', 'gcp', 'docker', 'kubernetes', 'jenkins', 'terraform', 'ansible'],
+                frontend: ['html', 'css', 'sass', 'less', 'bootstrap', 'tailwind', 'jquery', 'redux'],
+                data: ['machine learning', 'deep learning', 'tensorflow', 'pytorch', 'pandas', 'numpy', 'tableau', 'power bi', 'excel'],
+                tools: ['git', 'jira', 'confluence', 'postman', 'vscode', 'eclipse', 'intellij']
+            };
+            
+            // Extract all skills
+            const foundSkills = [];
+            for (let category in skillDatabase) {
+                skillDatabase[category].forEach(skill => {
+                    if (lowerText.includes(skill)) {
+                        foundSkills.push(skill);
+                    }
+                });
+            }
+            
+            // Clean up skill names
+            const skills = [...new Set(foundSkills.map(s => {
+                if (s === 'spring') return 'Spring Boot';
+                if (s === 'react') return 'React';
+                if (s === 'node.js') return 'Node.js';
+                if (s === 'express') return 'Express';
+                if (s === 'html') return 'HTML';
+                if (s === 'css') return 'CSS';
+                if (s === 'javascript') return 'JavaScript';
+                if (s === 'python') return 'Python';
+                if (s === 'java') return 'Java';
+                if (s === 'sql') return 'SQL';
+                if (s === 'mongodb') return 'MongoDB';
+                if (s === 'postgresql') return 'PostgreSQL';
+                if (s === 'mysql') return 'MySQL';
+                if (s === 'aws') return 'AWS';
+                if (s === 'docker') return 'Docker';
+                if (s === 'kubernetes') return 'Kubernetes';
+                if (s === 'git') return 'Git';
+                if (s === 'tensorflow') return 'TensorFlow';
+                if (s === 'pytorch') return 'PyTorch';
+                if (s === 'pandas') return 'Pandas';
+                if (s === 'tableau') return 'Tableau';
+                if (s === 'machine learning') return 'Machine Learning';
+                if (s === 'deep learning') return 'Deep Learning';
+                return s;
+            }))];
+            
+            // Extract personal information
+            const info = {
+                name: extractName(text),
+                email: extractEmail(text),
+                phone: extractPhone(text),
+                location: extractLocation(text),
+                experience: extractExperience(text),
+                education: extractEducation(text)
+            };
+            
+            // Calculate ATS (Applicant Tracking System) score
+            const atsScore = calculateATSScore(text, skills, info);
+            
+            // Find matching jobs
+            const matchedJobs = findMatchingJobs(skills, info.experience);
+            
+            return {
+                personalInfo: info,
+                skills: skills,
+                ats: atsScore,
+                matchedJobs: matchedJobs
+            };
+        }
+
+        // Extract name from resume
+        function extractName(text) {
+            const lines = text.split('\n').filter(line => line.trim());
+            
+            for (let line of lines) {
+                // Skip lines with common non-name patterns
+                if (line.includes('@') || line.includes('http') || line.includes('www') || 
+                    line.match(/\d/) || line.toLowerCase().includes('email') || 
+                    line.toLowerCase().includes('phone') || line.toLowerCase().includes('summary') ||
+                    line.toLowerCase().includes('objective') || line.toLowerCase().includes('profile')) {
+                    continue;
+                }
+                
+                // Check if line looks like a name (2-3 words, each capitalized)
+                const words = line.trim().split(/\s+/);
+                if (words.length >= 2 && words.length <= 4) {
+                    const validName = words.every(word => 
+                        word.length > 1 && /^[A-Z][a-z]*$/.test(word)
+                    );
+                    if (validName) {
+                        return line.trim();
+                    }
+                }
+            }
+            
+            // Try to find name in common patterns
+            const namePatterns = [
+                /name[:\s]+([A-Z][a-z]+\s+[A-Z][a-z]+)/i,
+                /([A-Z][a-z]+\s+[A-Z][a-z]+)\s*[-\|]?\s*(?:resume|curriculum vitae|cv)/i
+            ];
+            
+            for (let pattern of namePatterns) {
+                const match = text.match(pattern);
+                if (match) {
+                    return match[1];
+                }
+            }
+            
+            return "Not detected";
+        }
+
+        // Extract email
+        function extractEmail(text) {
+            const match = text.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
+            return match ? match[0] : "Not detected";
+        }
+
+        // Extract phone (Indian format)
+        function extractPhone(text) {
+            const patterns = [
+                /(\+91[\s-]?)?[6-9]\d{9}/g,
+                /0[6-9]\d{9}/g,
+                /[6-9]\d{9}/g
+            ];
+            
+            for (let pattern of patterns) {
+                const match = text.match(pattern);
+                if (match) return match[0];
+            }
+            
+            return "Not detected";
+        }
+
+        // Extract location (Indian cities)
+        function extractLocation(text) {
+            const cities = ['Bangalore', 'Bengaluru', 'Mumbai', 'Delhi', 'Chennai', 'Kolkata', 'Pune', 
+                           'Hyderabad', 'Ahmedabad', 'Noida', 'Gurgaon', 'Gurugram', 'Indore', 'Lucknow'];
+            
+            for (let city of cities) {
+                if (text.includes(city) || text.includes(city.toLowerCase())) {
+                    return city;
+                }
+            }
+            
+            return "Not specified";
+        }
+
+        // Extract experience
+        function extractExperience(text) {
+            const lowerText = text.toLowerCase();
+            let totalYears = 0;
+            
+            // Look for explicit experience statements
+            const expPatterns = [
+                /(\d+)[\s-]*(years?|yrs?)[\s-]*(experience|exp)/gi,
+                /experience[:\s]+(\d+)[\s-]*(years?|yrs?)/gi,
+                /(\d+)[\+]?[\s-]*(years?|yrs?)[\s-]*(of)? experience/gi,
+                /total experience[:\s]*(\d+)/gi
+            ];
+            
+            for (let pattern of expPatterns) {
+                const matches = text.matchAll(pattern);
+                for (let match of matches) {
+                    const years = parseInt(match[1]);
+                    if (years > 0 && years < 40) {
+                        totalYears = Math.max(totalYears, years);
+                    }
+                }
+            }
+            
+            // Look for dates in work experience
+            const datePattern = /(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+20\d{2}/gi;
+            const dates = [...text.matchAll(datePattern)];
+            
+            if (dates.length >= 2) {
+                const years = dates.map(d => parseInt(d[0].match(/20\d{2}/)[0]));
+                const minYear = Math.min(...years);
+                const maxYear = Math.max(...years);
+                const calculatedExp = maxYear - minYear;
+                if (calculatedExp > 0 && calculatedExp < 30) {
+                    totalYears = Math.max(totalYears, calculatedExp);
+                }
+            }
+            
+            return totalYears || 0;
+        }
+
+        // Extract education
+        function extractEducation(text) {
+            const degrees = [];
+            const degreePatterns = [
+                /b\.?tech/i, /b\.?e/i, /bachelor/i,
+                /m\.?tech/i, /m\.?e/i, /master/i,
+                /bca/i, /mca/i, /b\.?sc/i, /m\.?sc/i,
+                /phd/i, /doctorate/i, /diploma/i,
+                /12th|12th grade/i, /10th|10th grade/i,
+                /higher secondary/i, /senior secondary/i
+            ];
+            
+            degreePatterns.forEach(pattern => {
+                if (pattern.test(text)) {
+                    degrees.push(pattern.source.replace(/\\\.\?/g, '').toUpperCase());
+                }
+            });
+            
+            return degrees.length ? [...new Set(degrees)] : ["Not specified"];
+        }
+
+        // New ATS Scoring Engine
+        function calculateATSScore(text, skills, info) {
+            let score = 0;
+            const details = {
+                keywords: 0,
+                format: 0,
+                contact: 0,
+                experience: 0,
+                education: 0,
+                achievements: 0
+            };
+            const lowerText = text.toLowerCase();
+
+            // 1. Contact Information (10 pts)
+            if (info.email !== "Not detected") details.contact += 4;
+            if (info.phone !== "Not detected") details.contact += 4;
+            if (info.location !== "Not specified") details.contact += 2;
+            
+            // 2. Skills Match (25 pts) - based on in-demand skills from job DB
+            const allDemandSkills = [...new Set(jobDatabase.flatMap(j => j.skills.map(s => s.toLowerCase())))];
+            const matchedDemand = skills.filter(s => allDemandSkills.includes(s.toLowerCase())).length;
+            details.keywords = Math.min(25, Math.round((matchedDemand / 15) * 25)); // typical 15 key skills
+
+            // 3. Format & Sections (20 pts)
+            const sections = ['experience', 'education', 'skills', 'project', 'certification', 'summary'];
+            let foundSections = sections.filter(s => lowerText.includes(s)).length;
+            details.format = Math.min(20, foundSections * 4); // 6 sections *3.33 ~20
+            
+            // 4. Experience depth (15 pts)
+            if (info.experience > 0) {
+                if (info.experience >= 3) details.experience += 10;
+                else details.experience += 5;
+                // bullet points / achievements
+                const bullets = (text.match(/[•\-*]\s+/g) || []).length;
+                if (bullets > 5) details.experience += 5;
+            }
+            
+            // 5. Education (15 pts)
+            if (info.education.length > 0 && info.education[0] !== "Not specified") {
+                details.education += 10;
+                if (lowerText.includes("cgpa") || lowerText.includes("gpa") || lowerText.includes("percentage")) 
+                    details.education += 5;
+            }
+            
+            // 6. Achievements & projects (15 pts)
+            const achievementIndicators = ['achieved', 'led', 'developed', 'created', 'increased', 'reduced', 'award', 'published', 'certif'];
+            let achCount = 0;
+            achievementIndicators.forEach(term => {
+                if (lowerText.includes(term)) achCount++;
+            });
+            details.achievements = Math.min(15, achCount * 3);
+
+            // total score (max 100)
+            score = details.contact + details.keywords + details.format + details.experience + details.education + details.achievements;
+            
+            // suggestions based on low subscores
+            let suggestions = [];
+            if (details.contact < 8) suggestions.push("Add complete contact info (phone, email, location)");
+            if (details.keywords < 15) suggestions.push("Include more relevant technical skills for your target roles");
+            if (details.format < 12) suggestions.push("Add clear sections: Experience, Education, Skills, Projects");
+            if (details.experience < 8) suggestions.push("Quantify achievements with numbers/percentages");
+            if (details.education < 10) suggestions.push("Mention CGPA/percentage and relevant coursework");
+            if (details.achievements < 8) suggestions.push("Add certifications, awards, or publications");
+            
+            return {
+                total: Math.min(100, score),
+                breakdown: details,
+                suggestions: suggestions
+            };
+        }
+
+        // Find matching jobs
+        function findMatchingJobs(skills, experience) {
+            return jobDatabase.map(job => {
+                const matchedSkills = job.skills.filter(jobSkill =>
+                    skills.some(userSkill => 
+                        userSkill.toLowerCase() === jobSkill.toLowerCase()
+                    )
+                );
+                
+                const skillMatchPercent = Math.round((matchedSkills.length / job.skills.length) * 100);
+                
+                // Experience match calculation
+                let expMatchPercent = 100;
+                const expRange = job.experience.match(/\d+/g).map(Number);
+                if (expRange.length === 2 && experience > 0) {
+                    if (experience < expRange[0]) {
+                        expMatchPercent = 50;
+                    } else if (experience > expRange[1]) {
+                        expMatchPercent = 70;
+                    }
+                }
+                
+                // Calculate overall match
+                const overallMatch = Math.round(skillMatchPercent * 0.7 + expMatchPercent * 0.3);
+                
+                return {
+                    ...job,
+                    matchPercent: overallMatch,
+                    matchedSkills: matchedSkills,
+                    missingSkills: job.skills.filter(s => !matchedSkills.includes(s))
+                };
+            })
+            .filter(job => job.matchPercent > 20)
+            .sort((a, b) => b.matchPercent - a.matchPercent)
+            .slice(0, 6);
+        }
+
+        // Display results
+        function displayResults(analysis) {
+            let html = '';
+
+            // ATS Score Card (replacing authenticity)
+            const ats = analysis.ats;
+            const atsColor = ats.total >= 80 ? 'var(--green)' : ats.total >= 60 ? 'var(--saffron)' : 'var(--red)';
+            
+            html += `
+                <div class="result-card">
+                    <h3><span>📋 ATS Compatibility Score</span></h3>
+                    
+                    <div class="ats-score-circle" style="background: ${atsColor};">${ats.total}%</div>
+                    
+                    <div class="ats-breakdown">
+                        <div class="breakdown-item"><span class="breakdown-value">${ats.breakdown.contact}</span><div class="breakdown-label">Contact</div></div>
+                        <div class="breakdown-item"><span class="breakdown-value">${ats.breakdown.keywords}</span><div class="breakdown-label">Keywords</div></div>
+                        <div class="breakdown-item"><span class="breakdown-value">${ats.breakdown.format}</span><div class="breakdown-label">Format</div></div>
+                        <div class="breakdown-item"><span class="breakdown-value">${ats.breakdown.experience}</span><div class="breakdown-label">Experience</div></div>
+                        <div class="breakdown-item"><span class="breakdown-value">${ats.breakdown.education}</span><div class="breakdown-label">Education</div></div>
+                        <div class="breakdown-item"><span class="breakdown-value">${ats.breakdown.achievements}</span><div class="breakdown-label">Achievements</div></div>
+                    </div>
+                    
+                    ${ats.suggestions.length > 0 ? `
+                        <div style="margin-top: 20px; padding: 15px; background: #fff3cd; border-radius: 10px;">
+                            <strong style="color: #856404;">📌 Suggestions to improve ATS score:</strong>
+                            <ul style="margin-top: 10px; padding-left: 20px; color: #856404;">
+                                ${ats.suggestions.map(s => `<li>${s}</li>`).join('')}
+                            </ul>
+                        </div>
+                    ` : `
+                        <div style="margin-top: 15px; padding: 10px; background: var(--green-light); border-radius: 10px; color: var(--green);">
+                            ✅ Great! Your resume is well-optimized for ATS.
+                        </div>
+                    `}
+                </div>
+            `;
+
+            // Personal Information Card
+            html += `
+                <div class="result-card">
+                    <h3>👤 Personal Information</h3>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <div class="info-label">Full Name</div>
+                            <div class="info-value">${analysis.personalInfo.name}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Email</div>
+                            <div class="info-value">${analysis.personalInfo.email}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Phone</div>
+                            <div class="info-value">${analysis.personalInfo.phone}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Location</div>
+                            <div class="info-value">${analysis.personalInfo.location}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Experience</div>
+                            <div class="info-value">${analysis.personalInfo.experience} years</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Education</div>
+                            <div class="info-value">${analysis.personalInfo.education.join(', ')}</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Skills Card
+            html += `
+                <div class="result-card">
+                    <h3>🎯 Skills Detected (${analysis.skills.length})</h3>
+                    <div class="skills-section">
+                        ${analysis.skills.length > 0 ? 
+                            analysis.skills.map(s => `<span class="skill-tag present-skill">✅ ${s}</span>`).join(' ') :
+                            '<p>No technical skills detected</p>'
+                        }
+                    </div>
+                </div>
+            `;
+
+            // Skill Gap Card
+            const allJobSkills = [...new Set(jobDatabase.flatMap(j => j.skills))];
+            const missingSkills = allJobSkills.filter(s => 
+                !analysis.skills.some(us => us.toLowerCase() === s.toLowerCase())
+            ).slice(0, 8);
+            
+            html += `
+                <div class="result-card">
+                    <h3>📚 Recommended Skills to Learn</h3>
+                    <div class="skills-section">
+                        ${missingSkills.length > 0 ? 
+                            missingSkills.map(s => `<span class="skill-tag missing-skill">📖 ${s}</span>`).join(' ') :
+                            '<p>Great! You have all key skills</p>'
+                        }
+                    </div>
+                    <div style="margin-top: 15px; background: var(--saffron-light); padding: 15px; border-radius: 10px;">
+                        <strong>Learning Resources:</strong>
+                        <ul style="margin-top: 10px; padding-left: 20px;">
+                            <li>Coursera / Udemy - Online courses</li>
+                            <li>Build projects using these technologies</li>
+                            <li>Get certified (AWS, Microsoft, Google)</li>
+                        </ul>
+                    </div>
+                </div>
+            `;
+
+            // Jobs Card
+            html += `
+                <div class="result-card">
+                    <h3>💼 Job Recommendations</h3>
+                    <p style="margin-bottom: 15px;">Click Apply Now to take the Resulens technical test</p>
+            `;
+
+            analysis.matchedJobs.forEach(job => {
+                const matchColor = job.matchPercent >= 70 ? 'var(--green)' : 
+                                  job.matchPercent >= 40 ? 'var(--saffron)' : 'var(--red)';
+                
+                html += `
+                    <div class="job-card">
+                        <div class="job-header">
+                            <div>
+                                <div class="job-title">${job.title}</div>
+                                <div class="company">${job.company} • ${job.location}</div>
+                            </div>
+                            <div class="match-badge" style="background: ${matchColor}">${job.matchPercent}% Match</div>
+                        </div>
+                        
+                        <div class="job-details">
+                            <div>
+                                <div class="info-label">Experience</div>
+                                <div>${job.experience}</div>
+                            </div>
+                            <div>
+                                <div class="info-label">Salary</div>
+                                <div>${job.salary}</div>
+                            </div>
+                            <div>
+                                <div class="info-label">Type</div>
+                                <div>${job.type}</div>
+                            </div>
+                        </div>
+                        
+                        <div style="margin: 15px 0;">
+                            <div class="info-label" style="margin-bottom: 5px;">Required Skills:</div>
+                            ${job.skills.map(s => 
+                                `<span class="skill-tag ${job.matchedSkills.includes(s) ? 'present-skill' : ''}">
+                                    ${job.matchedSkills.includes(s) ? '✓' : '○'} ${s}
+                                </span>`
+                            ).join(' ')}
+                        </div>
+                        
+                        ${job.missingSkills.length > 0 ? `
+                            <div style="margin: 10px 0; padding: 10px; background: #fff3cd; border-radius: 5px;">
+                                <small style="color: #856404;">
+                                    <strong>Skill Gap:</strong> Learn ${job.missingSkills.slice(0, 3).join(', ')} 
+                                    ${job.missingSkills.length > 3 ? ` and ${job.missingSkills.length - 3} more` : ''}
+                                </small>
+                            </div>
+                        ` : ''}
+                        
+                        <button class="apply-btn" onclick="startAssessment(${job.id})">
+                            Apply Now (Take Test)
+                        </button>
+                    </div>
+                `;
+            });
+
+            html += '</div>';
+            
+            document.getElementById('results').innerHTML = html;
+        }
+
+        // Assessment Functions (unchanged)
+        function startAssessment(jobId) {
+            const text = document.getElementById('resumeText').value;
+            
+            if (!text.trim()) {
+                alert('Please upload your resume first!');
+                return false;
+            }
+            
+            const job = jobDatabase.find(j => j.id === jobId);
+            currentJob = job;
+            
+            const name = extractName(text);
+            
+            document.getElementById('candidateName').innerHTML = `Candidate: <strong>${name}</strong>`;
+            document.getElementById('appliedJob').innerHTML = `Applying for: <strong>${job.title} at ${job.company}</strong>`;
+            
+            // Reset assessment state
+            assessmentAnswers = new Array(assessmentQuestions.length).fill(null);
+            currentQuestion = 0;
+            timeLeft = 1800;
+            tabSwitchCount = 0;
+            assessmentActive = true;
+            
+            // Show assessment container
+            document.getElementById('assessmentContainer').style.display = 'block';
+            
+            // Load questions
+            loadQuestions();
+            
+            // Start timer
+            startTimer();
+            
+            // Enable strict proctoring
+            enableStrictProctoring();
+            
+            return true;
+        }
+
+        function loadQuestions() {
+            const container = document.getElementById('questionsContainer');
+            let questionsHtml = '';
+            
+            assessmentQuestions.forEach((q, index) => {
+                questionsHtml += `
+                    <div class="question-card" id="question-${index}" style="${index !== currentQuestion ? 'display: none;' : ''}">
+                        <div class="question-text">Q${index + 1}. ${q.question}</div>
+                        <div class="options">
+                            ${q.options.map((opt, optIndex) => `
+                                <div class="option ${assessmentAnswers[index] === optIndex ? 'selected' : ''}" 
+                                     onclick="selectOption(${index}, ${optIndex})">
+                                    <input type="radio" name="q${index}" value="${optIndex}" 
+                                           ${assessmentAnswers[index] === optIndex ? 'checked' : ''}>
+                                    ${opt}
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = questionsHtml;
+            
+            // Update navigation
+            updateNavigation();
+        }
+
+        function selectOption(questionIndex, optionIndex) {
+            assessmentAnswers[questionIndex] = optionIndex;
+            
+            // Update UI
+            const options = document.querySelectorAll(`#question-${questionIndex} .option`);
+            options.forEach(opt => opt.classList.remove('selected'));
+            options[optionIndex].classList.add('selected');
+            
+            // Update radio button
+            const radio = document.querySelector(`#question-${questionIndex} input[value="${optionIndex}"]`);
+            if (radio) radio.checked = true;
+            
+            // Update navigation
+            updateNavigation();
+        }
+
+        function updateNavigation() {
+            let navHtml = '';
+            
+            assessmentQuestions.forEach((_, index) => {
+                const answeredClass = assessmentAnswers[index] !== null ? 'answered' : '';
+                const currentClass = index === currentQuestion ? 'current' : '';
+                
+                navHtml += `
+                    <button class="nav-btn ${answeredClass} ${currentClass}" 
+                            onclick="goToQuestion(${index})">
+                        ${index + 1}
+                    </button>
+                `;
+            });
+            
+            document.getElementById('questionNav').innerHTML = navHtml;
+        }
+
+        function goToQuestion(index) {
+            document.getElementById(`question-${currentQuestion}`).style.display = 'none';
+            document.getElementById(`question-${index}`).style.display = 'block';
+            currentQuestion = index;
+            updateNavigation();
+        }
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                
+                const minutes = Math.floor(timeLeft / 60);
+                const seconds = timeLeft % 60;
+                document.getElementById('timer').textContent = 
+                    `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    submitAssessment();
+                }
+            }, 1000);
+        }
+
+        function enableStrictProctoring() {
+            // Request full screen
+            const elem = document.documentElement;
+            if (elem.requestFullscreen) {
+                elem.requestFullscreen();
+            }
+            
+            // Strict tab switch detection - auto submit on first switch
+            document.addEventListener('visibilitychange', function() {
+                if (document.hidden && assessmentActive) {
+                    tabSwitchCount++;
+                    document.getElementById('tabWarning').style.display = 'inline';
+                    
+                    // Auto-submit on first tab switch
+                    alert('⚠️ Tab switching detected! Test is being submitted automatically.');
+                    submitAssessment();
+                }
+            });
+            
+            // Detect window blur (alt-tab, etc.)
+            window.addEventListener('blur', function() {
+                if (assessmentActive) {
+                    tabSwitchCount++;
+                    document.getElementById('tabWarning').style.display = 'inline';
+                    
+                    // Auto-submit on first window switch
+                    alert('⚠️ Window switching detected! Test is being submitted automatically.');
+                    submitAssessment();
+                }
+            });
+            
+            // Prevent context menu
+            document.addEventListener('contextmenu', function(e) {
+                e.preventDefault();
+            });
+            
+            // Prevent copy/paste
+            document.addEventListener('copy', function(e) {
+                e.preventDefault();
+                alert('Copying is not allowed during the test!');
+            });
+            
+            document.addEventListener('paste', function(e) {
+                e.preventDefault();
+                alert('Pasting is not allowed during the test!');
+            });
+            
+            // Prevent keyboard shortcuts
+            document.addEventListener('keydown', function(e) {
+                // Prevent Ctrl+C, Ctrl+V, Ctrl+P, etc.
+                if (e.ctrlKey || e.metaKey) {
+                    e.preventDefault();
+                    alert('Keyboard shortcuts are disabled during the test!');
+                }
+                
+                // Prevent Alt+Tab detection (can't fully prevent but we can warn)
+                if (e.altKey) {
+                    e.preventDefault();
+                }
+            });
+        }
+
+        function submitAssessment() {
+            clearInterval(timerInterval);
+            assessmentActive = false;
+            
+            // Calculate score
+            let correctCount = 0;
+            assessmentAnswers.forEach((answer, index) => {
+                if (answer !== null && answer === assessmentQuestions[index].correct) {
+                    correctCount++;
+                }
+            });
+            
+            const score = Math.round((correctCount / assessmentQuestions.length) * 100);
+            
+            // Exit full screen
+            if (document.exitFullscreen) {
+                document.exitFullscreen();
+            }
+            
+            // Hide assessment container
+            document.getElementById('assessmentContainer').style.display = 'none';
+            
+            // Store results
+            assessmentResults = {
+                score: score,
+                correctCount: correctCount,
+                totalQuestions: assessmentQuestions.length,
+                tabSwitches: tabSwitchCount
+            };
+            
+            // Process based on score
+            if (score >= 70) {
+                // Passed - show success message
+                showPassResult();
+            } else {
+                // Failed - show courses and low salary jobs
+                showFailResult();
+            }
+        }
+
+        function showPassResult() {
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.innerHTML = `
+                <div class="result-card success-message">
+                    <h3 style="color: var(--green);">✅ Congratulations! You passed the Resulens test!</h3>
+                    <div style="text-align: center; margin: 20px 0;">
+                        <div class="ats-score-circle" style="background: var(--green);">${assessmentResults.score}%</div>
+                        <h4>Your Score: ${assessmentResults.correctCount}/${assessmentResults.totalQuestions}</h4>
+                        <p>Your application for <strong>${currentJob.title}</strong> at <strong>${currentJob.company}</strong> has been submitted successfully!</p>
+                        <p>The company will contact you soon for the next round.</p>
+                    </div>
+                    
+                    <h4 style="margin-top: 20px;">🏢 Other Recommended Jobs</h4>
+            `;
+            
+            // Show other MNC jobs
+            const otherJobs = jobDatabase.filter(job => job.category === 'mnc' && job.id !== currentJob.id).slice(0, 3);
+            
+            otherJobs.forEach(job => {
+                resultsDiv.innerHTML += `
+                    <div class="job-card">
+                        <div class="job-header">
+                            <div>
+                                <div class="job-title">${job.title}</div>
+                                <div class="company">${job.company} • ${job.location}</div>
+                            </div>
+                        </div>
+                        <div class="job-details">
+                            <div>${job.experience}</div>
+                            <div>${job.salary}</div>
+                        </div>
+                        <button class="apply-btn" onclick="startAssessment(${job.id})">
+                            Apply Now (Take Test)
+                        </button>
+                    </div>
+                `;
+            });
+            
+            resultsDiv.innerHTML += '</div>';
+            
+            // Save application to localStorage
+            saveApplication();
+        }
+
+        function showFailResult() {
+            // Get low salary jobs
+            const lowSalaryJobs = jobDatabase.filter(job => job.category === 'startup' || job.category === 'local').slice(0, 3);
+            
+            let html = `
+                <div class="result-card">
+                    <h3 style="color: var(--red);">❌ Resulens Test Results</h3>
+                    <div style="text-align: center; margin: 20px 0;">
+                        <div class="ats-score-circle" style="background: var(--red);">${assessmentResults.score}%</div>
+                        <h4 style="color: var(--red);">You didn't pass the test (70% required)</h4>
+                        <p>Your Score: ${assessmentResults.correctCount}/${assessmentResults.totalQuestions}</p>
+                        ${tabSwitchCount > 0 ? '<p style="color: var(--red);">⚠️ Tab switching detected during test</p>' : ''}
+                    </div>
+                    
+                    <h4 style="margin-top: 20px;">💼 Entry Level Job Recommendations</h4>
+            `;
+            
+            lowSalaryJobs.forEach(job => {
+                html += `
+                    <div class="job-card">
+                        <div class="job-header">
+                            <div>
+                                <div class="job-title">${job.title}</div>
+                                <div class="company">${job.company} • ${job.location}</div>
+                            </div>
+                        </div>
+                        <div class="job-details">
+                            <div>
+                                <div class="info-label">Experience</div>
+                                <div>${job.experience}</div>
+                            </div>
+                            <div>
+                                <div class="info-label">Salary</div>
+                                <div>${job.salary}</div>
+                            </div>
+                        </div>
+                        <button class="apply-btn" onclick="startAssessment(${job.id})">
+                            Apply Now (Take Test)
+                        </button>
+                    </div>
+                `;
+            });
+            
+            html += `
+                <h4 style="margin-top: 20px;">📚 Recommended Courses to Improve</h4>
+            `;
+            
+            // Show top 3 courses
+            const courses = courseDatabase.slice(0, 3);
+            courses.forEach(course => {
+                html += `
+                    <div class="course-card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                        <h4>${course.title}</h4>
+                        <p><strong>Platform:</strong> ${course.platform}</p>
+                        <p><strong>Duration:</strong> ${course.duration}</p>
+                        <p><strong>Price:</strong> ${course.price}</p>
+                        <p><strong>Rating:</strong> ⭐ ${course.rating}/5</p>
+                        <button class="course-link" onclick="openEnrollmentModal(${course.id})">Enroll Now</button>
+                    </div>
+                `;
+            });
+            
+            html += '</div>';
+            
+            document.getElementById('results').innerHTML = html;
+        }
+
+        function saveApplication() {
+            // Get resume text
+            const text = document.getElementById('resumeText').value;
+            
+            // Create application data
+            const application = {
+                jobId: currentJob.id,
+                jobTitle: currentJob.title,
+                company: currentJob.company,
+                name: extractName(text),
+                email: extractEmail(text),
+                phone: extractPhone(text),
+                experience: extractExperience(text),
+                testScore: assessmentResults.score,
+                appliedDate: new Date().toLocaleString()
+            };
+            
+            // Save to localStorage
+            const applications = JSON.parse(localStorage.getItem('applications') || '[]');
+            applications.push(application);
+            localStorage.setItem('applications', JSON.stringify(applications));
+        }
+
+        // Enrollment functions
+        function openEnrollmentModal(courseId) {
+            currentCourse = courseDatabase.find(c => c.id === courseId);
+            
+            if (!currentCourse) return;
+            
+            const courseInfo = document.getElementById('courseInfo');
+            courseInfo.innerHTML = `
+                <h3>${currentCourse.title}</h3>
+                <p><strong>Platform:</strong> ${currentCourse.platform}</p>
+                <p><strong>Duration:</strong> ${currentCourse.duration}</p>
+                <p><strong>Price:</strong> ${currentCourse.price}</p>
+                <p><strong>Syllabus:</strong> ${currentCourse.syllabus.join(', ')}</p>
+                <p><strong>Rating:</strong> ⭐ ${currentCourse.rating}/5</p>
+            `;
+            
+            // Pre-fill from resume if available
+            const text = document.getElementById('resumeText').value;
+            if (text) {
+                const nameMatch = extractName(text);
+                if (nameMatch !== "Not detected") {
+                    document.getElementById('studentName').value = nameMatch;
+                }
+                
+                const emailMatch = extractEmail(text);
+                if (emailMatch !== "Not detected") {
+                    document.getElementById('studentEmail').value = emailMatch;
+                }
+                
+                const phoneMatch = extractPhone(text);
+                if (phoneMatch !== "Not detected") {
+                    document.getElementById('studentPhone').value = phoneMatch;
+                }
+            }
+            
+            document.getElementById('enrollmentModal').style.display = 'flex';
+        }
+
+        function closeEnrollmentModal() {
+            document.getElementById('enrollmentModal').style.display = 'none';
+            document.getElementById('enrollmentForm').reset();
+        }
+
+        function submitEnrollment(event) {
+            event.preventDefault();
+            
+            const enrollment = {
+                courseId: currentCourse.id,
+                courseTitle: currentCourse.title,
+                platform: currentCourse.platform,
+                price: currentCourse.price,
+                name: document.getElementById('studentName').value,
+                email: document.getElementById('studentEmail').value,
+                phone: document.getElementById('studentPhone').value,
+                qualification: document.getElementById('studentQualification').value,
+                paymentMethod: document.getElementById('paymentMethod').value,
+                enrolledDate: new Date().toLocaleString()
+            };
+            
+            // Save to localStorage
+            const enrollments = JSON.parse(localStorage.getItem('enrollments') || '[]');
+            enrollments.push(enrollment);
+            localStorage.setItem('enrollments', JSON.stringify(enrollments));
+            
+            // Show success message
+            alert(`✅ Successfully enrolled in ${currentCourse.title}! Check your email for course access details.`);
+            
+            closeEnrollmentModal();
+        }
+
+        // Close modal on outside click
+        window.onclick = function(event) {
+            const enrollmentModal = document.getElementById('enrollmentModal');
+            if (event.target === enrollmentModal) {
+                closeEnrollmentModal();
+            }
+        }
+    </script>
+</body>
+</html>
